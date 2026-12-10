@@ -33,6 +33,11 @@
 @keyframes splStar{from{opacity:0;transform:scale(0) rotate(-72deg)}to{opacity:1;transform:none}}
 @keyframes splUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#spl *{animation:none!important}#spl{transition-duration:.01ms}}
+.dn-ring-w{display:flex;align-items:center;gap:16px;margin-top:12px}.dn-ring{width:112px;height:112px;flex:none}
+.dn-ring-bg{fill:none;stroke:var(--line);stroke-width:12}.dn-ring-fg{fill:none;stroke:var(--green);stroke-width:12;stroke-linecap:round}
+.dn-ring text{fill:var(--ink);font-weight:700;font-size:26px;text-anchor:middle;dominant-baseline:central;font-family:inherit}
+.dn-ring-t{display:flex;flex-direction:column;gap:3px;min-width:0}.dn-ring-t b{font-size:calc(1.1875rem*var(--fs));overflow-wrap:anywhere}.dn-ring-t span{color:var(--muted);font-size:calc(.875rem*var(--fs))}
+.tl-seg3{grid-template-columns:repeat(3,1fr)}.dn-sub{margin:16px 0 6px;font-weight:800;font-size:calc(.9375rem*var(--fs))}
 #dnKartu{margin:16px 0}#dnKartu[hidden]{display:none}
 .dn-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 8px}.dn-bar i{display:block;height:100%;background:var(--green);border-radius:99px}
 .dn-r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:calc(.875rem*var(--fs));color:var(--muted)}.dn-r b{color:var(--ink);font-size:calc(1.0625rem*var(--fs))}
@@ -3305,6 +3310,8 @@ function dnRp(n){return"Rp"+(+n||0).toLocaleString("id-ID")}
 function dnAktif(){const d=DATA&&DATA.donasi;return!!(d&&d.aktif)}
 function dnBar(d){const p=d.target>0?Math.min(100,Math.round(d.terkumpul*100/d.target)):0;
  return`<div class="dn-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="Progres donasi"><i style="width:${p}%"></i></div><div class="dn-r"><b>${dnRp(d.terkumpul)}</b><span>dari ${dnRp(d.target)} (${p}%)</span></div>`}
+function dnRing(d){const p=d.target>0?Math.round(d.terkumpul*100/d.target):0,C=326.73,u=Math.min(100,Math.max(0,p))*C/100;
+ return`<div class="dn-ring-w"><svg class="dn-ring" viewBox="0 0 120 120" role="img" aria-label="Terkumpul ${p} persen dari target"><circle class="dn-ring-bg" cx="60" cy="60" r="52"/>${u>0?`<circle class="dn-ring-fg" cx="60" cy="60" r="52" stroke-dasharray="${u.toFixed(1)} ${C}" transform="rotate(-90 60 60)"/>`:""}<text x="60" y="60">${p}%</text></svg><div class="dn-ring-t"><b>${dnRp(d.terkumpul)}</b><span>dari ${dnRp(d.target)}</span><span>Sisa ${dnRp(Math.max(0,d.target-d.terkumpul))} · ${d.jumlah} donatur</span></div></div>`}
 function dnKartu(){const e=$("dnKartu");if(!e)return;
  if(!dnAktif()){e.hidden=true;e.innerHTML="";return}
  const d=DATA.donasi;e.hidden=false;
@@ -3316,18 +3323,32 @@ function dnPesan(d){
   v={JUDUL:d.judul,TARGET:dnRp(d.target),TERKUMPUL:dnRp(d.terkumpul),PERSEN:p,SISA:dnRp(Math.max(0,d.target-d.terkumpul)),DAFTAR:daf},
   t=d.pesan||"{JUDUL}\n\nTarget: {TARGET}\nTerkumpul: {TERKUMPUL} ({PERSEN}%)\nSisa: {SISA}\n\nList Donatur:\n{DAFTAR}";
  return t.replace(/\{(\w+)\}/g,(m,k)=>k in v?String(v[k]):m)}
+function dnWa(pesan){const kt=MAJELIS.kontak||[],tj=kt.find(k=>k.j==="Bendahara")||kt.find(k=>k.j==="Ketua"),n=waNum(INFAQ.wa)||waNum(tj&&tj.hp);
+ if(!n){say("Nomor WhatsApp pengurus belum diisi");return}
+ window.open("https://wa.me/"+n+"?text="+encodeURIComponent(pesan),"_blank","noopener")}
 function dnHalaman(){
  const b=$("iq-isi");if(!dnAktif()){b.innerHTML=KOSONG("Program donasi sedang tidak dibuka.");return}
- const d=DATA.donasi,h3='<h3 class="us-h" style="margin:0 0 4px">';
- b.innerHTML=`<div class="pc"><h2 class="us-h" style="margin:0">${esc(d.judul)}</h2>${dnBar(d)}<p class="note2" style="text-align:left;padding:6px 0 0">Sisa target ${dnRp(Math.max(0,d.target-d.terkumpul))} · ${d.jumlah} donatur</p>${(d.rincian||[]).length?`<ul class="dn-ul">${d.rincian.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<button type="button" class="btn" id="dn-rek">Lihat rekening dan QRIS</button></div>
- <div class="pc">${h3}Sudah berdonasi?</h3><p class="us-in" style="margin:0 0 6px">Isi data ini setelah transfer atau menyerahkan tunai. Donasi tampil di daftar setelah dikonfirmasi pengurus.</p>
+ const d=DATA.donasi,h3='<h3 class="us-h" style="margin:0 0 4px">',rk=INFAQ.rekening||[];
+ b.innerHTML=`<div class="pc"><h2 class="us-h" style="margin:0">${esc(d.judul)}</h2>${dnRing(d)}${(d.rincian||[]).length?`<ul class="dn-ul">${d.rincian.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>
+ <div class="pc" id="dn-ambil">${h3}Ingin ikut ambil bagian?</h3><p class="us-in" style="margin:0">Berapa pun donasi Anda sangat berarti. Silakan pilih cara yang paling mudah.</p>
+ ${rk.length?`<p class="dn-sub">Transfer bank</p>${rk.map((r,i)=>`<div class="iq-bank"><span class="iq-bn">${esc(r.bank)}</span><span class="iq-no">${esc(r.no)}</span><span class="iq-an">a.n. ${esc(r.an)}</span><button type="button" class="iq-cp" data-i="${i}">${I('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>')}Salin nomor</button></div>`).join("")}`:""}
+ ${INFAQ.qris?`<p class="dn-sub">QRIS</p><button type="button" class="iq-qr" id="dn-qr" aria-label="Perbesar kode QRIS">${infqQR()}</button><p class="note2 iq-cap">Buka aplikasi bank atau dompet digital, pilih Bayar atau Pindai, lalu arahkan ke kode ini. Ketuk kode untuk memperbesar.</p><button type="button" class="tsb-rs iq-sv" id="dn-sv">${I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>')}Simpan gambar</button>`:""}
+ ${!rk.length&&!INFAQ.qris?`<p class="note2" style="text-align:left">Rekening dan QRIS belum diisi pengurus. Silakan hubungi pengurus lewat WhatsApp.</p>`:""}
+ <p class="dn-sub">Tunai</p><p class="us-in" style="margin:0 0 8px">Ingin menyerahkan langsung? Hubungi pengurus lewat WhatsApp untuk mengatur waktu dan tempat.</p>
+ <button type="button" class="btn" id="dn-wa">${I(IC.hubung)}Hubungi pengurus lewat WhatsApp</button></div>
+ <div class="pc">${h3}Sudah berdonasi?</h3><p class="us-in" style="margin:0 0 6px">Konfirmasikan agar donasi Anda dicatat. Isi data di bawah lalu pilih kirim lewat aplikasi, atau lewat WhatsApp bila ingin melampirkan bukti transfer. Donasi tampil di daftar setelah dicek pengurus.</p>
  <label class="lb" for="dn-n">Nama</label><input class="fld" id="dn-n" maxlength="80" autocomplete="name">
  <label class="lb" for="dn-j" style="margin-top:14px">Nominal (Rp)</label><input class="fld" id="dn-j" inputmode="numeric" maxlength="14" placeholder="500000">
  <label class="lb" for="dn-c" style="margin-top:14px">Cara</label><select class="fld" id="dn-c"><option value="transfer">Transfer</option><option value="tunai">Tunai</option></select>
  <label class="dn-cb"><input type="checkbox" id="dn-s"> Tampilkan sebagai Hamba Allah</label>
- <button type="button" class="btn" id="dn-kirim">Kirim konfirmasi donasi</button></div>
+ <button type="button" class="btn" id="dn-kirim">Kirim konfirmasi di aplikasi</button>
+ <button type="button" class="btn2 sec" id="dn-kw" style="width:100%;margin-top:10px">${I(IC.hubung)}Konfirmasi lewat WhatsApp (bisa lampirkan bukti)</button></div>
  <div class="pc">${h3}Daftar donatur</h3>${(d.daftar||[]).length?`<ol class="dn-ol">${d.daftar.map(x=>`<li>${esc(x.nama)} — <b>${dnRp(x.nominal)}</b>${x.cara==="tunai"?" (tunai)":""}</li>`).join("")}</ol>`:KOSONG("Belum ada donasi terkonfirmasi.")}<button type="button" class="btn" id="dn-salin">Salin pesan untuk WhatsApp</button></div>`;
- $("dn-rek").onclick=()=>{IQ_TAB="infaq";iqRender();$("pg-infaq").scrollTop=0};
+ b.querySelectorAll(".iq-cp").forEach(x=>x.onclick=()=>infqSalin(rk[+x.dataset.i].no.replace(/\s/g,""),"Nomor rekening disalin"));
+ if($("dn-qr")){$("dn-qr").onclick=()=>{$("iqQr2").innerHTML=infqQR();$("iqJd").textContent="QRIS "+INFAQ.nama;$("iqDlg").showModal()};$("dn-sv").onclick=infqSimpan}
+ $("dn-wa").onclick=()=>dnWa("Assalamu'alaikum, saya ingin berdonasi secara tunai untuk "+d.judul+". Mohon info waktu dan tempat penyerahannya. Jazakumullahu khairan.");
+ $("dn-kw").onclick=()=>{const n=$("dn-n").value.trim(),j=($("dn-j").value.replace(/\D/g,"")||""),tg=new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+  dnWa("Assalamu'alaikum, saya ingin mengonfirmasi donasi untuk "+d.judul+".\n\nNama: "+n+"\nNominal: Rp "+(j?(+j).toLocaleString("id-ID"):"")+"\nMelalui: "+($("dn-c").value==="tunai"?"tunai":"transfer bank / QRIS")+"\nTanggal: "+tg+"\n\nBukti transfer saya lampirkan bila ada. Jazakumullahu khairan.")};
  $("dn-salin").onclick=()=>infqSalin(dnPesan(d),"Pesan disalin");
  $("dn-kirim").onclick=()=>{const n=$("dn-n").value.trim(),j=+($("dn-j").value.replace(/\D/g,"")||0);
   if(!n){say("Isi nama dulu");return}
@@ -3335,7 +3356,7 @@ function dnHalaman(){
   admJalan($("dn-kirim"),"Mengirim…",async()=>{try{await api("ajukanDonasi",{nama:n,nominal:j,cara:$("dn-c").value,samar:$("dn-s").checked?"ya":""});$("dn-n").value="";$("dn-j").value="";$("dn-s").checked=false;say("Terima kasih. Donasi tampil setelah dikonfirmasi pengurus.")}catch(e){say((e&&e.pesan)||"Gagal mengirim")}})}}
 function iqRender(){iqPakai();
  const b=$("pb-infaq");
- b.innerHTML=`<div class="seg tl-seg" role="group" aria-label="Pilih halaman">${[["infaq","Infaq"]].concat(dnAktif()?[["donasi","Donasi"]]:[],[["qurban","Qurban kolektif"]]).map(x=>`<button type="button" data-iqt="${x[0]}" aria-pressed="${IQ_TAB===x[0]}">${x[1]}</button>`).join("")}</div><div id="iq-isi" style="display:grid;gap:16px;min-width:0"></div>`;
+ b.innerHTML=`<div class="seg tl-seg${dnAktif()?" tl-seg3":""}" role="group" aria-label="Pilih halaman">${[["infaq","Infaq"]].concat(dnAktif()?[["donasi","Donasi"]]:[],[["qurban",dnAktif()?"Qurban":"Qurban kolektif"]]).map(x=>`<button type="button" data-iqt="${x[0]}" aria-pressed="${IQ_TAB===x[0]}">${x[1]}</button>`).join("")}</div><div id="iq-isi" style="display:grid;gap:16px;min-width:0"></div>`;
  (IQ_TAB==="qurban"?iqQurban:IQ_TAB==="donasi"&&dnAktif()?dnHalaman:iqInfaq)();
  b.querySelectorAll("[data-iqt]").forEach(x=>x.onclick=()=>{IQ_TAB=x.dataset.iqt;iqRender();const n=b.querySelector('[data-iqt="'+IQ_TAB+'"]');if(n)n.focus({preventScroll:true});$("pg-infaq").scrollTop=0});
  bind(b)}
