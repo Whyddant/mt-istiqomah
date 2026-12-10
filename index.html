@@ -33,16 +33,6 @@
 @keyframes splStar{from{opacity:0;transform:scale(0) rotate(-72deg)}to{opacity:1;transform:none}}
 @keyframes splUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#spl *{animation:none!important}#spl{transition-duration:.01ms}}
-.dn-ring-w{display:flex;align-items:center;gap:16px;margin-top:12px}.dn-ring{width:112px;height:112px;flex:none}
-.dn-ring-bg{fill:none;stroke:var(--line);stroke-width:12}.dn-ring-fg{fill:none;stroke:var(--green);stroke-width:12;stroke-linecap:round}
-.dn-ring text{fill:var(--ink);font-weight:700;font-size:26px;text-anchor:middle;dominant-baseline:central;font-family:inherit}
-.dn-ring-t{display:flex;flex-direction:column;gap:3px;min-width:0}.dn-ring-t b{font-size:calc(1.1875rem*var(--fs));overflow-wrap:anywhere}.dn-ring-t span{color:var(--muted);font-size:calc(.875rem*var(--fs))}
-.tl-seg3{grid-template-columns:repeat(3,1fr)}.dn-sub{margin:16px 0 6px;font-weight:800;font-size:calc(.9375rem*var(--fs))}
-#dnKartu{margin:16px 0}#dnKartu[hidden]{display:none}
-.dn-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 8px}.dn-bar i{display:block;height:100%;background:var(--green);border-radius:99px}
-.dn-r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:calc(.875rem*var(--fs));color:var(--muted)}.dn-r b{color:var(--ink);font-size:calc(1.0625rem*var(--fs))}
-.dn-ul,.dn-ol{margin:10px 0 0;padding-left:1.3em;line-height:1.6;font-size:calc(.9375rem*var(--fs))}
-.dn-cb{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:calc(.9375rem*var(--fs))}.dn-cb input{width:20px;height:20px}
 </style>
 <title>MT. Al-Istiqomah · Beranda</title>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -818,6 +808,16 @@ details.ar-fold .ar-how{margin:2px 0 0}
 .vw-bar .del{color:#FFB4A8}
 .vw-pct{min-width:54px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 #arVw .vw-meta{margin:0;padding:2px 14px calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:max(.75rem,calc(.8125rem*var(--fs)));color:rgba(255,255,255,.7)}
+.dn-ring-w{display:flex;align-items:center;gap:16px;margin-top:12px}.dn-ring{width:112px;height:112px;flex:none}
+.dn-ring-bg{fill:none;stroke:var(--line);stroke-width:12}.dn-ring-fg{fill:none;stroke:var(--green);stroke-width:12;stroke-linecap:round}
+.dn-ring text{fill:var(--ink);font-weight:700;font-size:26px;text-anchor:middle;dominant-baseline:central;font-family:inherit}
+.dn-ring-t{display:flex;flex-direction:column;gap:3px;min-width:0}.dn-ring-t b{font-size:calc(1.1875rem*var(--fs));overflow-wrap:anywhere}.dn-ring-t span{color:var(--muted);font-size:calc(.875rem*var(--fs))}
+.tl-seg3{grid-template-columns:repeat(3,1fr)}.dn-sub{margin:16px 0 6px;font-weight:800;font-size:calc(.9375rem*var(--fs))}
+#dnKartu{margin:16px 0}#dnKartu[hidden]{display:none}
+.dn-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 8px}.dn-bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+.dn-r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:calc(.875rem*var(--fs));color:var(--muted)}.dn-r b{color:var(--ink);font-size:calc(1.0625rem*var(--fs))}
+.dn-ul,.dn-ol{margin:10px 0 0;padding-left:1.3em;line-height:1.6;font-size:calc(.9375rem*var(--fs))}
+.dn-cb{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:calc(.9375rem*var(--fs))}.dn-cb input{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -1055,7 +1055,7 @@ details.ar-fold .ar-how{margin:2px 0 0}
   <dialog id="tsbDlg" aria-labelledby="tsbJd"><h3 id="tsbJd">Atur ulang hitungan?</h3><p>Hitungan dan jumlah putaran akan kembali ke 0.</p><button type="button" class="tutup" id="tsbYa">Atur ulang</button><button type="button" class="tsb-rs" id="tsbBtl" style="margin-top:10px">Batal</button></dialog>
   </section>
 
-  <section class="page" id="pg-infaq" role="dialog" aria-modal="true" aria-labelledby="pt-infaq" aria-hidden="true"><div class="ph"><button class="iconbtn" data-back aria-label="Kembali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b id="pt-infaq">Infaq dan qurban</b></div>
+  <section class="page" id="pg-infaq" role="dialog" aria-modal="true" aria-labelledby="pt-infaq" aria-hidden="true"><div class="ph"><button class="iconbtn" data-back aria-label="Kembali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b id="pt-infaq">Infaq Donasi dan Qurban</b></div>
   <div class="pb" id="pb-infaq"></div>
   <dialog id="iqDlg" aria-labelledby="iqJd"><h3 id="iqJd">QRIS Masjid</h3><div class="iq-qr" id="iqQr2"></div><button type="button" class="tutup" id="iqTutup">Tutup</button></dialog>
   </section>
