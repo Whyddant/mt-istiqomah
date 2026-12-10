@@ -33,6 +33,11 @@
 @keyframes splStar{from{opacity:0;transform:scale(0) rotate(-72deg)}to{opacity:1;transform:none}}
 @keyframes splUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#spl *{animation:none!important}#spl{transition-duration:.01ms}}
+#dnKartu{margin:16px 0}#dnKartu[hidden]{display:none}
+.dn-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 8px}.dn-bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+.dn-r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:calc(.875rem*var(--fs));color:var(--muted)}.dn-r b{color:var(--ink);font-size:calc(1.0625rem*var(--fs))}
+.dn-ul,.dn-ol{margin:10px 0 0;padding-left:1.3em;line-height:1.6;font-size:calc(.9375rem*var(--fs))}
+.dn-cb{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:calc(.9375rem*var(--fs))}.dn-cb input{width:20px;height:20px}
 </style>
 <title>MT. Al-Istiqomah · Beranda</title>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -870,6 +875,8 @@ details.ar-fold .ar-how{margin:2px 0 0}
       <button class="s" data-go="Doa"><span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/><path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z"/></svg></span>Doa</button>
     </section>
 
+    <section id="dnKartu" aria-label="Donasi program" hidden></section>
+
     <section aria-label="Informasi">
       <div class="sh"><h3>Informasi</h3><a href="#" data-page="informasi">Lihat semua</a></div>
       <div class="list" id="infoList" data-sk style="--skh:360px">
@@ -1148,7 +1155,7 @@ async function muatData(fresh){
   if(!res.ok)throw new Error("HTTP "+res.status);
   const j=await res.json();
   if(!j||j.ok===false||!Array.isArray(j.giliran))throw new Error("Respons tidak valid");
-  DATA={giliran:j.giliran,lokasi:Array.isArray(j.lokasi)?j.lokasi:[],informasi:Array.isArray(j.informasi)?j.informasi:undefined,artikel:Array.isArray(j.artikel)?j.artikel:undefined,usaha:Array.isArray(j.usaha)?j.usaha:undefined,kajianStatus:Array.isArray(j.kajianStatus)?j.kajianStatus:undefined,libur:Array.isArray(j.libur)?j.libur:undefined,aturan:(j.aturan&&typeof j.aturan==="object")?j.aturan:undefined,kas:Array.isArray(j.kas)?j.kas:undefined,majelis:(j.majelis&&typeof j.majelis==="object")?j.majelis:undefined,infaq:(j.infaq&&typeof j.infaq==="object")?j.infaq:undefined,qurban:(j.qurban&&typeof j.qurban==="object")?j.qurban:undefined};dataAt=Date.now();
+  DATA={giliran:j.giliran,lokasi:Array.isArray(j.lokasi)?j.lokasi:[],informasi:Array.isArray(j.informasi)?j.informasi:undefined,artikel:Array.isArray(j.artikel)?j.artikel:undefined,usaha:Array.isArray(j.usaha)?j.usaha:undefined,kajianStatus:Array.isArray(j.kajianStatus)?j.kajianStatus:undefined,libur:Array.isArray(j.libur)?j.libur:undefined,aturan:(j.aturan&&typeof j.aturan==="object")?j.aturan:undefined,kas:Array.isArray(j.kas)?j.kas:undefined,majelis:(j.majelis&&typeof j.majelis==="object")?j.majelis:undefined,infaq:(j.infaq&&typeof j.infaq==="object")?j.infaq:undefined,qurban:(j.qurban&&typeof j.qurban==="object")?j.qurban:undefined,donasi:(j.donasi&&typeof j.donasi==="object")?j.donasi:undefined};dataAt=Date.now();
   try{localStorage.setItem("dataSheet",JSON.stringify(DATA))}catch(e){}
   mjTerap();kartu();isiBeranda();["informasi","artikel","jamaah","kas","profil"].forEach(id=>{if($("pg-"+id).classList.contains("open"))R[id]()});if($("pg-infaq").classList.contains("open"))iqRender();if($("pg-kajianf").classList.contains("open"))kfDaftar();
  }catch(e){console.warn("Gagal memuat data dari Sheet, memakai data tersimpan/bawaan.",e);stateBeranda("gagal")}}
@@ -1878,6 +1885,7 @@ function stateBeranda(st){
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ulang]");if(b){say("Memuat ulang…");muatData(true)}});
 function isiBeranda(){
  if(!DATA)return;
+ dnKartu();
  if(Array.isArray(DATA.informasi)){const L=$("infoList"),r=infoUrut(true).slice(0,3);L.innerHTML=r.length?r.map(a=>infoItem(a[0],a[1])).join(""):KOSONG("Belum ada informasi.");ikatKonten(L)}
  if(Array.isArray(DATA.artikel)){const L=$("artRail"),r=DATA.artikel.slice(0,6);L.innerHTML=r.length?r.map(artKartu).join(""):`<div class="card" style="padding:4px 8px">${KOSONG("Belum ada kajian.")}</div>`;ikatKonten(L)}}
 let IF_F="";
@@ -2105,7 +2113,7 @@ function umMasuk(b){$("pt-usahaf").textContent="Masuk anggota";
  <label class="lb" for="um-pin" style="margin-top:14px">PIN (4 sampai 6 angka)</label><input class="fld" id="um-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
  <button type="button" class="btn2 pri" id="um-go" style="width:100%;margin-top:14px">Masuk</button>
  <p class="note2">Belum punya akun? <button type="button" class="us-ln" id="um-ke">Daftar sekarang</button></p>
- <p class="note2">Lupa PIN? Hubungi pengurus untuk mengatur ulang, lalu daftar kembali dengan PIN baru.</p>`;
+ <p class="note2">Lupa PIN? Hubungi pengurus untuk mengatur ulang, lalu daftar kembali dengan nomor urut, nama, dan nomor HP yang sama. Pendaftaran baru bisa masuk setelah disetujui pengurus.</p>`;
  const go=()=>{const no=$("um-no").value.trim(),pin=$("um-pin").value.trim();
   if(!/^\d{1,3}$/.test(no)){say("Isi nomor urut anggota");$("um-no").focus();return}
   if(!/^\d{4,6}$/.test(pin)){say("PIN terdiri dari 4 sampai 6 angka");$("um-pin").focus();return}
@@ -2113,10 +2121,10 @@ function umMasuk(b){$("pt-usahaf").textContent="Masuk anggota";
  $("um-go").onclick=go;[$("um-no"),$("um-pin")].forEach(x=>x.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}});
  $("um-ke").onclick=()=>{UM.view="daftar";R.usahaf()}}
 function umDaftar(b){$("pt-usahaf").textContent="Daftar anggota";
- b.innerHTML=`<div class="pc"><p class="us-in" style="margin-top:0">Isi data sesuai yang tercatat di daftar anggota: nomor urut dan nama seperti di lembar omzet Anda, nomor HP seperti di grup WhatsApp. Bila tidak cocok, hubungi pengurus.</p>
+ b.innerHTML=`<div class="pc"><p class="us-in" style="margin-top:0">Isi nomor urut anggota (seperti di lembar omzet), nama, dan nomor HP Anda. Pendaftaran baru aktif setelah diperiksa pengurus.</p>
  <label class="lb" for="um-no">Nomor urut anggota</label><input class="fld" id="um-no" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(UM.no)}">
  <label class="lb" for="um-nama" style="margin-top:14px">Nama sesuai lembar omzet</label><input class="fld" id="um-nama" maxlength="80" autocomplete="off">
- <label class="lb" for="um-hp" style="margin-top:14px">Nomor HP (yang ada di grup WhatsApp)</label><input class="fld" id="um-hp" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="Contoh: 0812 3456 7890">
+ <label class="lb" for="um-hp" style="margin-top:14px">Nomor HP (WhatsApp)</label><input class="fld" id="um-hp" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="Contoh: 0812 3456 7890">
  <label class="lb" for="um-pin" style="margin-top:14px">Buat PIN (4 sampai 6 angka)</label><input class="fld" id="um-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
  <label class="lb" for="um-pin2" style="margin-top:14px">Ulangi PIN</label><input class="fld" id="um-pin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
  <p class="note2" style="margin-top:12px;text-align:left">Ingat PIN ini. PIN dipakai untuk masuk dari HP mana pun dan tidak bisa dilihat siapa pun, termasuk pengurus.</p></div>
@@ -2128,7 +2136,7 @@ function umDaftar(b){$("pt-usahaf").textContent="Daftar anggota";
   if(!usahaWa(hp)){say("Nomor HP belum benar. Contoh: 0812 3456 7890");$("um-hp").focus();return}
   if(!/^\d{4,6}$/.test(pin)){say("PIN terdiri dari 4 sampai 6 angka");$("um-pin").focus();return}
   if(pin!==$("um-pin2").value.trim()){say("Kedua PIN belum sama");$("um-pin2").focus();return}
-  admJalan($("um-go"),"Mendaftar…",async()=>{try{umSelesaiMasuk(await umApi("anggotaDaftar",{no,nama,hp,pin}))}catch(e){say(e.pesan||"Belum berhasil mendaftar")}})};
+  admJalan($("um-go"),"Mendaftar…",async()=>{try{const j=await umApi("anggotaDaftar",{no,nama,hp,pin});if(j.menunggu){UM.no=no;UM.view="masuk";say("Pendaftaran terkirim. Anda bisa masuk setelah pengurus menyetujui.");R.usahaf()}else umSelesaiMasuk(j)}catch(e){say(e.pesan||"Belum berhasil mendaftar")}})};
  $("um-ke").onclick=()=>{UM.view="masuk";R.usahaf()}}
 
 const UM_ST=u=>{
@@ -2211,7 +2219,7 @@ Object.assign(IC,{plus:'<path d="M12 5v14M5 12h14"/>',out:'<path d="M9 21H5a2 2 
 const ADM={tok:null,nama:"",peran:null,t:0,view:"menu",data:null,dt:0,form:null};
 const ADM_MS=21000*1000;
 /* Bagian panel -> peran yang disyaratkan (server tetap memeriksa; ini hanya untuk menyembunyikan menu). peran null = belum diketahui, tampilkan semua. */
-const ADM_PERLU={giliran:"arisan",lokasi:"arisan",informasi:"artikel",artikel:"artikel",kiriman:"verifikator",usaha:"usaha",anggota:"usaha",libur:"arisan",aturan:"arisan",kas:"kas",profil:"super",infaq:"kas",qurban:"kas",tentangArisan:"arisan",tentangKas:"kas"};
+const ADM_PERLU={giliran:"arisan",lokasi:"arisan",informasi:"artikel",artikel:"artikel",kiriman:"verifikator",usaha:"usaha",anggota:"usaha",libur:"arisan",aturan:"arisan",kas:"kas",profil:"super",infaq:"kas",qurban:"kas",donasi:"kas",tentangArisan:"arisan",tentangKas:"kas"};
 Object.assign(IC,{dompet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/>'});
 const admBoleh=p=>!Array.isArray(ADM.peran)||ADM.peran.includes("super")||ADM.peran.includes(p)||(p==="verifikator"&&ADM.peran.includes("artikel"));
 try{const s=JSON.parse(localStorage.getItem("adm")||"null");if(s&&s.tok&&Date.now()-s.t<ADM_MS)Object.assign(ADM,{tok:s.tok,nama:String(s.nama||""),peran:Array.isArray(s.peran)?s.peran:null,t:s.t})}catch(e){}
@@ -2240,7 +2248,7 @@ const admAtas=(v,t)=>`<button type="button" class="adm-top" data-adm="${v}">${I(
 function admRender(){const b=$("pb-login"),t=$("pt-login");
  if(!ADM.tok){t.textContent="Masuk pengurus";admLogin(b);return}
  const f=ADM.form;
- const V={menu:admMenu,giliran:f?admFormGiliran:admListGiliran,lokasi:f?admFormLokasi:admListLokasi,informasi:f?admFormItem:admListItem,artikel:f?admFormItem:admListItem,usaha:admUsaha,anggota:f?admFormAnggota:admAnggota,libur:f?admFormItem:admListItem,aturan:admAturan,kas:f?admFormKas:admListKas,profil:admProfil,infaq:admInfaq,qurban:admQurban,tentangArisan:admTentang,tentangKas:admTentang,kiriman:admKiriman,sandi:admSandi}[ADM.view]||admMenu;
+ const V={menu:admMenu,giliran:f?admFormGiliran:admListGiliran,lokasi:f?admFormLokasi:admListLokasi,informasi:f?admFormItem:admListItem,artikel:f?admFormItem:admListItem,usaha:admUsaha,anggota:f?admFormAnggota:admAnggota,libur:f?admFormItem:admListItem,aturan:admAturan,kas:f?admFormKas:admListKas,profil:admProfil,infaq:admInfaq,qurban:admQurban,donasi:admDonasi,tentangArisan:admTentang,tentangKas:admTentang,kiriman:admKiriman,sandi:admSandi}[ADM.view]||admMenu;
  V(b,t);admIkat(b)}
 function admIkat(b){b.querySelectorAll("[data-adm]").forEach(x=>x.onclick=()=>admGo(x.dataset.adm))}
 async function admGo(v){if(ADM_PERLU[v]&&!admBoleh(ADM_PERLU[v])){say("Peran Anda tidak mencakup bagian ini");return}
@@ -2268,7 +2276,7 @@ function admLogin(b){
 
 /* ---------- Menu ---------- */
 function admMenu(b,t){t.textContent="Panel pengurus";
- const m=[["giliran","Giliran arisan",IC.cal],["lokasi","Lokasi acara",IC.pin],["informasi","Informasi",IC.info],["artikel","Kajian",IC.buku],["kiriman","Periksa kiriman kajian",IC.buku],["usaha","Usaha anggota",IC.usaha],["anggota","Daftar anggota",IC.info],["libur","Libur nasional",IC.cal],["aturan","Ketentuan arisan",IC.info],["kas","Laporan kas",IC.dompet],["infaq","Infaq masjid",IC.dompet],["qurban","Qurban kolektif",IC.dompet],["profil","Profil majelis",IC.info],["tentangArisan","Tab Arisan di Tentang majelis",IC.info],["tentangKas","Tab Kas di Tentang majelis",IC.dompet]].filter(x=>admBoleh(ADM_PERLU[x[0]]));
+ const m=[["giliran","Giliran arisan",IC.cal],["lokasi","Lokasi acara",IC.pin],["informasi","Informasi",IC.info],["artikel","Kajian",IC.buku],["kiriman","Periksa kiriman kajian",IC.buku],["usaha","Usaha anggota",IC.usaha],["anggota","Daftar anggota",IC.info],["libur","Libur nasional",IC.cal],["aturan","Ketentuan arisan",IC.info],["kas","Laporan kas",IC.dompet],["infaq","Infaq masjid",IC.dompet],["qurban","Qurban kolektif",IC.dompet],["donasi","Donasi program",IC.dompet],["profil","Profil majelis",IC.info],["tentangArisan","Tab Arisan di Tentang majelis",IC.info],["tentangKas","Tab Kas di Tentang majelis",IC.dompet]].filter(x=>admBoleh(ADM_PERLU[x[0]]));
  b.innerHTML=`<div class="pc"><div class="vrow"><span>Masuk sebagai</span><b>${esc(ADM.nama)}</b></div></div>
  <div class="adm-list" style="margin-top:12px">${m.map(x=>`<button type="button" class="lnk" data-adm="${x[0]}"><span class="adm-mi">${I(x[2])}${x[1]}${x[0]==="kiriman"&&ADM.data&&Array.isArray(ADM.data.kiriman)&&ADM.data.kiriman.length?" ("+ADM.data.kiriman.length+")":""}${x[0]==="usaha"&&ADM.data&&Array.isArray(ADM.data.usaha)&&ADM.data.usaha.filter(admUsahaPerlu).length?" ("+ADM.data.usaha.filter(admUsahaPerlu).length+")":""}</span>${I(IC.chev)}</button>`).join("")}</div>
  <p class="note2" style="margin-top:14px">${m.length?"Perubahan langsung tampil di beranda jamaah.":"Akun Anda belum memiliki peran pengelolaan. Hubungi Ketua."}</p>
@@ -2472,14 +2480,15 @@ function admUsaha(b,t){t.textContent="Usaha anggota";const r=((ADM.data&&ADM.dat
   jalan(x,"Mengaitkan…","kaitkanUsaha",{id:p.dataset.id,no:+no},"Usaha dikaitkan ke anggota")})}
 
 /* ---------- Daftar anggota (tertutup; dipakai mencocokkan pendaftaran anggota) ---------- */
-function admAnggota(b,t){t.textContent="Daftar anggota";const r=(ADM.data&&ADM.data.anggota)||[];
- b.innerHTML=admAtas("menu","Panel pengurus")+`<p class="note2" style="margin-top:0;text-align:left">Nomor urut dan nama sesuai lembar omzet, nomor HP sesuai grup WhatsApp. Daftar ini tidak pernah tampil di aplikasi jamaah. Anggota mendaftar sendiri dengan data yang sama lalu membuat PIN.</p>
- <div class="aksi"><button type="button" class="btn2 pri" id="an-baru">${I(IC.plus)}Tambah anggota</button><button type="button" class="btn2 sec" id="an-impor">Tempel banyak sekaligus</button></div>
+function admAnggota(b,t){t.textContent="Daftar anggota";const mn=(ADM.data&&ADM.data.anggotaMenunggu)||[],r=((ADM.data&&ADM.data.anggota)||[]).filter(x=>!mn.some(y=>y.id===x.id));
+ b.innerHTML=admAtas("menu","Panel pengurus")+`<p class="note2" style="margin-top:0;text-align:left">Nomor urut dan nama sesuai lembar omzet, nomor HP sesuai grup WhatsApp. Daftar ini tidak pernah tampil di aplikasi jamaah. Anggota mendaftar sendiri lewat formulir (nomor urut, nama, HP, PIN). Pendaftaran baru muncul di bawah untuk Anda periksa dengan lembar omzet.</p>
+ ${mn.length?`<div class="pc" style="margin-bottom:12px"><h3 class="us-h" style="margin:0 0 8px">Menunggu persetujuan (${mn.length})</h3>${mn.map(x=>`<div class="vrow"><span>No. ${esc(x.no)} · ${esc(x.hp)}<br><small>${esc(x.nama)}</small></span></div><div class="aksi"><button type="button" class="btn2 pri" data-pa="setuju" data-id="${esc(x.id)}">Setujui</button><button type="button" class="btn2 sec" data-pa="tolak" data-id="${esc(x.id)}">Tolak</button></div>`).join("")}<p class="note2" style="text-align:left">Cocokkan nomor urut dan nama dengan lembar omzet sebelum menyetujui. Yang ditolak dihapus.</p></div>`:""}<div class="aksi"><button type="button" class="btn2 pri" id="an-baru">${I(IC.plus)}Tambah anggota</button><button type="button" class="btn2 sec" id="an-impor">Tempel banyak sekaligus</button></div>
  <input class="fld" id="an-cari" placeholder="Cari nomor urut atau nama" autocomplete="off" style="margin-top:12px"><p class="note2" id="an-ct" style="text-align:left"></p><div class="adm-list" id="an-l"></div>`;
  const isi=()=>{const q=$("an-cari").value.trim().toLowerCase(),ls=r.filter(x=>!q||(x.no+" "+String(x.nama).toLowerCase()).includes(q));
   $("an-ct").textContent=r.length?`${ls.length} dari ${r.length} anggota. ${r.filter(x=>x.pin).length} sudah membuat PIN.`:"";
   $("an-l").innerHTML=ls.length?ls.map(x=>`<div class="pc adm-it${x.aktif==="tidak"?" hid":""}"><div class="at"><small>No. ${esc(x.no)} · ${esc(x.hp)} · ${x.pin?"Sudah punya PIN":"Belum mendaftar"}${x.aktif==="tidak"?" · Nonaktif":""}</small><b>${esc(x.nama)}</b></div><div class="adm-act"><button type="button" data-ae="${esc(x.id)}">Ubah</button></div></div>`).join(""):KOSONG(r.length?"Tidak ada yang cocok.":"Daftar anggota masih kosong. Tambahkan satu per satu atau tempel banyak sekaligus.");
   $("an-l").querySelectorAll("[data-ae]").forEach(x=>x.onclick=()=>{ADM.form=Object.assign({anggota:true},r.find(y=>y.id===x.dataset.ae));admRender()})};
+ b.querySelectorAll("[data-pa]").forEach(x=>x.onclick=()=>{const k=x.dataset.pa;if(k==="tolak"&&!confirm("Tolak dan hapus pendaftaran ini?"))return;admJalan(x,"Memproses…",async()=>{try{await api("periksaAnggota",{id:x.dataset.id,keputusan:k});await admSegar();say(k==="setuju"?"Anggota disetujui":"Pendaftaran ditolak");admGo("anggota")}catch(e){admGalat(e)}})});
  isi();$("an-cari").oninput=isi;
  $("an-baru").onclick=()=>{ADM.form={anggota:true,no:"",nama:"",hp:"",aktif:"",pin:""};admRender()};
  $("an-impor").onclick=()=>{ADM.form={impor:true};admRender()}}
@@ -2586,6 +2595,35 @@ function admInfaq(b,t){t.textContent="Infaq masjid";const d=(ADM.data&&ADM.data.
   <button type="button" class="btn2 pri" id="iq-simpan" style="width:100%;margin-top:14px">Simpan</button>`;
  admUnggah(b);
  $("iq-simpan").onclick=()=>admJalan($("iq-simpan"),"Menyimpan…",async()=>{try{await api("simpanInfaq",{rekening:$("iq-rek").value,qris:$("iq-qris").value,wa:$("iq-wa").value});await admSegar();say("Tersimpan");admGo("infaq")}catch(e){admGalat(e)}})}
+function admDonasi(b,t){t.textContent="Donasi program";
+ const D=(ADM.data&&ADM.data.donasi)||{},p=D.program||{},L=D.daftar||[],mn=L.filter(x=>x.status==="menunggu"),tr=L.filter(x=>x.status==="terima"),v=x=>esc(x==null?"":x),
+  cr=c=>c==="tunai"?"Tunai":c==="transfer"?"Transfer":"Cara belum dicatat",
+  bar=(x,ak)=>`<div class="vrow"><span>${v(x.nama)}${x.samar==="ya"?" (disamarkan)":""}<br><small>${cr(x.cara)}</small></span><b>${dnRp(x.nominal)}</b></div>${ak}`,
+  h='<h3 class="us-h" style="margin:0 0 8px">',pc='<div class="pc" style="margin-top:12px">',
+  fl=(id,lb,val,at)=>`<label class="lb" for="${id}" style="margin-top:14px">${lb}</label><input class="fld" id="${id}" value="${v(val)}" ${at||""}>`,
+  jml=tr.reduce((a,x)=>a+x.nominal,0);
+ b.innerHTML=admAtas("menu","Panel pengurus")
+ +`<div class="pc">${h}Menunggu konfirmasi (${mn.length})</h3>${mn.length?mn.map(x=>bar(x,`<div class="aksi"><button type="button" class="btn2 pri" data-dn="setuju" data-id="${v(x.id)}">Terima</button><button type="button" class="btn2 sec" data-dn="tolak" data-id="${v(x.id)}">Tolak</button></div>`)).join(""):`<p class="note2">Tidak ada yang menunggu.</p>`}${admCat("Cocokkan dengan mutasi rekening atau uang tunai sebelum menerima. Yang ditolak dihapus.")}</div>`
+ +`${pc}${h}Program</h3><label class="dn-cb" style="margin-top:0"><input type="checkbox" id="dp-a"${p.aktif?" checked":""}> Tampilkan di beranda dan terima kiriman</label>
+  ${fl("dp-j","Judul program",p.judul,'maxlength="80" placeholder="Donasi Pengadaan AC Masjid"')}${fl("dp-t","Target (Rp)",p.target||"",'inputmode="numeric" maxlength="14"')}
+  <label class="lb" for="dp-r" style="margin-top:14px">Rincian kebutuhan</label><textarea class="fld" id="dp-r" maxlength="1200" style="min-height:100px">${v((p.rincian||[]).join("\n"))}</textarea>${admCat("Satu baris satu kebutuhan, maksimal 10.")}
+  <label class="lb" for="dp-p" style="margin-top:14px">Templat pesan WhatsApp (boleh kosong)</label><textarea class="fld" id="dp-p" maxlength="4000" style="min-height:180px">${v(p.pesan||"")}</textarea>${admCat("Token: {JUDUL} {TARGET} {TERKUMPUL} {PERSEN} {SISA} {DAFTAR}. Tombol Salin pesan di halaman donasi mengisinya otomatis.")}
+  <button type="button" class="btn2 pri" id="dp-simpan" style="width:100%;margin-top:14px">Simpan program</button></div>`
+ +`${pc}${h}Catat donasi langsung</h3>${fl("dt-n","Nama","",'maxlength="80"')}${fl("dt-j","Nominal (Rp)","",'inputmode="numeric" maxlength="14"')}
+  <label class="lb" for="dt-c" style="margin-top:14px">Cara</label><select class="fld" id="dt-c"><option value="tunai">Tunai</option><option value="transfer">Transfer</option></select>
+  <label class="dn-cb"><input type="checkbox" id="dt-s"> Tampilkan sebagai Hamba Allah</label>
+  <button type="button" class="btn2 pri" id="dt-simpan" style="width:100%;margin-top:14px">Simpan (langsung diterima)</button></div>`
+ +`${pc}${h}Impor daftar</h3><textarea class="fld" id="di-teks" maxlength="20000" style="min-height:130px" placeholder="Nama ; nominal ; cara"></textarea>${admCat("Satu donasi per baris: nama ; nominal ; cara. Cara boleh kosong, transfer, atau tunai. Semua langsung diterima. Impor sekali saja agar tidak dobel.")}
+  <button type="button" class="btn2 pri" id="di-simpan" style="width:100%;margin-top:14px">Impor</button></div>`
+ +`${pc}${h}Diterima (${tr.length}) · ${dnRp(jml)}</h3>${tr.length?tr.map(x=>bar(x,`<div class="aksi"><button type="button" class="btn2 sec" data-dn="hapus" data-id="${v(x.id)}">Hapus</button></div>`)).join(""):`<p class="note2">Belum ada.</p>`}</div>`;
+ const jln=(bt,tk,ak,data,ok)=>admJalan(bt,tk,async()=>{try{await api(ak,data);await admSegar();say(ok);admGo("donasi")}catch(e){admGalat(e)}});
+ b.querySelectorAll("[data-dn]").forEach(x=>x.onclick=()=>{const k=x.dataset.dn;
+  if(k==="hapus"&&!confirm("Hapus donasi ini dari daftar?"))return;
+  if(k==="tolak"&&!confirm("Tolak dan hapus kiriman ini?"))return;
+  jln(x,"Memproses…",k==="hapus"?"hapusDonasi":"periksaDonasi",{id:x.dataset.id,keputusan:k},"Selesai")});
+ $("dp-simpan").onclick=()=>jln($("dp-simpan"),"Menyimpan…","simpanDonasiProgram",{aktif:$("dp-a").checked?"ya":"",judul:$("dp-j").value,target:$("dp-t").value,rincian:$("dp-r").value,pesan:$("dp-p").value},"Tersimpan");
+ $("dt-simpan").onclick=()=>jln($("dt-simpan"),"Menyimpan…","tambahDonasi",{nama:$("dt-n").value,nominal:$("dt-j").value,cara:$("dt-c").value,samar:$("dt-s").checked?"ya":""},"Tersimpan");
+ $("di-simpan").onclick=()=>jln($("di-simpan"),"Mengimpor…","imporDonasi",{teks:$("di-teks").value},"Impor selesai")}
 function admQurban(b,t){t.textContent="Qurban kolektif";const d=(ADM.data&&ADM.data.qurban)||{},v=x=>esc(x==null?"":x),
  fl=(id,lb,val,at)=>`<label class="lb" for="${id}" style="margin-top:14px">${lb}</label><input class="fld" id="${id}" value="${v(val)}" ${at||""}>`;
  b.innerHTML=admAtas("menu","Panel pengurus")+`<div class="pc">${fl("qb-th","Tahun hijriah",d.tahun,'maxlength="12" placeholder="1448 H"')}${fl("qb-tg","Tanggal Idul Adha (boleh kosong)",d.tgl,'type="date"')}${fl("qb-hs","Biaya sapi per orang (Rp)",d.hargaSapi||"",'inputmode="numeric" maxlength="12"')}${fl("qb-hk","Biaya kambing per orang (Rp)",d.hargaKambing||"",'inputmode="numeric" maxlength="12"')}</div>
@@ -3261,13 +3299,47 @@ function iqPakai(){const d=DATA||{},i=d.infaq,q=d.qurban;
  INFAQ.rekening=i&&Array.isArray(i.rekening)?i.rekening:[];INFAQ.qris=(i&&i.qris)||"";INFAQ.wa=(i&&i.wa)||"";
  QURBAN.asli=!!(q&&(q.tahun||q.tgl||(Array.isArray(q.sapi)&&q.sapi.length)||(Array.isArray(q.kambing)&&q.kambing.length)));
  if(q){QURBAN.tahun=q.tahun||"";QURBAN.tgl=q.tgl||"";QURBAN.hargaSapi=+q.hargaSapi||0;QURBAN.hargaKambing=+q.hargaKambing||0;QURBAN.sapi=(q.sapi||[]).map(g=>({peserta:g}));QURBAN.kambing=q.kambing||[]}}
+/* ===== Donasi program (mis. AC masjid): kartu di beranda + tab Donasi di halaman Infaq. Data dari tab "donasi" di Sheet ===== */
+let DN_BUKA=false;
+function dnRp(n){return"Rp"+(+n||0).toLocaleString("id-ID")}
+function dnAktif(){const d=DATA&&DATA.donasi;return!!(d&&d.aktif)}
+function dnBar(d){const p=d.target>0?Math.min(100,Math.round(d.terkumpul*100/d.target)):0;
+ return`<div class="dn-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="Progres donasi"><i style="width:${p}%"></i></div><div class="dn-r"><b>${dnRp(d.terkumpul)}</b><span>dari ${dnRp(d.target)} (${p}%)</span></div>`}
+function dnKartu(){const e=$("dnKartu");if(!e)return;
+ if(!dnAktif()){e.hidden=true;e.innerHTML="";return}
+ const d=DATA.donasi;e.hidden=false;
+ e.innerHTML=`<div class="pc"><h2 class="us-h" style="margin:0">${esc(d.judul)}</h2>${dnBar(d)}<p class="note2" style="text-align:left;padding:6px 0 0">Sisa target ${dnRp(Math.max(0,d.target-d.terkumpul))} · ${d.jumlah} donatur</p><button type="button" class="btn" id="dnBuka">Lihat dan ikut berdonasi</button></div>`;
+ $("dnBuka").onclick=()=>{DN_BUKA=true;back=$("dnBuka");openPage("infaq")}}
+function dnPesan(d){
+ const daf=(d.daftar||[]).map((x,i)=>(i+1)+". "+x.nama+" "+dnRp(x.nominal)+(x.cara==="tunai"?" (Cash)":x.cara==="transfer"?" (TF)":"")).join("\n"),
+  p=d.target>0?Math.round(d.terkumpul*100/d.target):0,
+  v={JUDUL:d.judul,TARGET:dnRp(d.target),TERKUMPUL:dnRp(d.terkumpul),PERSEN:p,SISA:dnRp(Math.max(0,d.target-d.terkumpul)),DAFTAR:daf},
+  t=d.pesan||"{JUDUL}\n\nTarget: {TARGET}\nTerkumpul: {TERKUMPUL} ({PERSEN}%)\nSisa: {SISA}\n\nList Donatur:\n{DAFTAR}";
+ return t.replace(/\{(\w+)\}/g,(m,k)=>k in v?String(v[k]):m)}
+function dnHalaman(){
+ const b=$("iq-isi");if(!dnAktif()){b.innerHTML=KOSONG("Program donasi sedang tidak dibuka.");return}
+ const d=DATA.donasi,h3='<h3 class="us-h" style="margin:0 0 4px">';
+ b.innerHTML=`<div class="pc"><h2 class="us-h" style="margin:0">${esc(d.judul)}</h2>${dnBar(d)}<p class="note2" style="text-align:left;padding:6px 0 0">Sisa target ${dnRp(Math.max(0,d.target-d.terkumpul))} · ${d.jumlah} donatur</p>${(d.rincian||[]).length?`<ul class="dn-ul">${d.rincian.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<button type="button" class="btn" id="dn-rek">Lihat rekening dan QRIS</button></div>
+ <div class="pc">${h3}Sudah berdonasi?</h3><p class="us-in" style="margin:0 0 6px">Isi data ini setelah transfer atau menyerahkan tunai. Donasi tampil di daftar setelah dikonfirmasi pengurus.</p>
+ <label class="lb" for="dn-n">Nama</label><input class="fld" id="dn-n" maxlength="80" autocomplete="name">
+ <label class="lb" for="dn-j" style="margin-top:14px">Nominal (Rp)</label><input class="fld" id="dn-j" inputmode="numeric" maxlength="14" placeholder="500000">
+ <label class="lb" for="dn-c" style="margin-top:14px">Cara</label><select class="fld" id="dn-c"><option value="transfer">Transfer</option><option value="tunai">Tunai</option></select>
+ <label class="dn-cb"><input type="checkbox" id="dn-s"> Tampilkan sebagai Hamba Allah</label>
+ <button type="button" class="btn" id="dn-kirim">Kirim konfirmasi donasi</button></div>
+ <div class="pc">${h3}Daftar donatur</h3>${(d.daftar||[]).length?`<ol class="dn-ol">${d.daftar.map(x=>`<li>${esc(x.nama)} — <b>${dnRp(x.nominal)}</b>${x.cara==="tunai"?" (tunai)":""}</li>`).join("")}</ol>`:KOSONG("Belum ada donasi terkonfirmasi.")}<button type="button" class="btn" id="dn-salin">Salin pesan untuk WhatsApp</button></div>`;
+ $("dn-rek").onclick=()=>{IQ_TAB="infaq";iqRender();$("pg-infaq").scrollTop=0};
+ $("dn-salin").onclick=()=>infqSalin(dnPesan(d),"Pesan disalin");
+ $("dn-kirim").onclick=()=>{const n=$("dn-n").value.trim(),j=+($("dn-j").value.replace(/\D/g,"")||0);
+  if(!n){say("Isi nama dulu");return}
+  if(j<1000){say("Isi nominal minimal Rp1.000");return}
+  admJalan($("dn-kirim"),"Mengirim…",async()=>{try{await api("ajukanDonasi",{nama:n,nominal:j,cara:$("dn-c").value,samar:$("dn-s").checked?"ya":""});$("dn-n").value="";$("dn-j").value="";$("dn-s").checked=false;say("Terima kasih. Donasi tampil setelah dikonfirmasi pengurus.")}catch(e){say((e&&e.pesan)||"Gagal mengirim")}})}}
 function iqRender(){iqPakai();
  const b=$("pb-infaq");
- b.innerHTML=`<div class="seg tl-seg" role="group" aria-label="Pilih halaman">${[["infaq","Infaq"],["qurban","Qurban kolektif"]].map(x=>`<button type="button" data-iqt="${x[0]}" aria-pressed="${IQ_TAB===x[0]}">${x[1]}</button>`).join("")}</div><div id="iq-isi" style="display:grid;gap:16px;min-width:0"></div>`;
- (IQ_TAB==="qurban"?iqQurban:iqInfaq)();
+ b.innerHTML=`<div class="seg tl-seg" role="group" aria-label="Pilih halaman">${[["infaq","Infaq"]].concat(dnAktif()?[["donasi","Donasi"]]:[],[["qurban","Qurban kolektif"]]).map(x=>`<button type="button" data-iqt="${x[0]}" aria-pressed="${IQ_TAB===x[0]}">${x[1]}</button>`).join("")}</div><div id="iq-isi" style="display:grid;gap:16px;min-width:0"></div>`;
+ (IQ_TAB==="qurban"?iqQurban:IQ_TAB==="donasi"&&dnAktif()?dnHalaman:iqInfaq)();
  b.querySelectorAll("[data-iqt]").forEach(x=>x.onclick=()=>{IQ_TAB=x.dataset.iqt;iqRender();const n=b.querySelector('[data-iqt="'+IQ_TAB+'"]');if(n)n.focus({preventScroll:true});$("pg-infaq").scrollTop=0});
  bind(b)}
-R.infaq=function(){IQ_TAB="infaq";iqRender()};
+R.infaq=function(){IQ_TAB=DN_BUKA?"donasi":"infaq";DN_BUKA=false;iqRender()};
 
 /* ===== Alat pengembang: memicu tampilan yang tersembunyi (kondisi, lokasi, data contoh, jam) =====
    Aktifkan dengan membuka alamat aplikasi + ?dev=1 (tersimpan di perangkat). Matikan dengan ?dev=0.
