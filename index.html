@@ -2253,7 +2253,7 @@ function admRender(){const b=$("pb-login"),t=$("pt-login");
 function admIkat(b){b.querySelectorAll("[data-adm]").forEach(x=>x.onclick=()=>admGo(x.dataset.adm))}
 async function admGo(v){if(ADM_PERLU[v]&&!admBoleh(ADM_PERLU[v])){say("Peran Anda tidak mencakup bagian ini");return}
  ADM.view=v;ADM.form=null;$("pg-login").scrollTop=0;
- if(["giliran","lokasi","informasi","artikel","kiriman","usaha","anggota","libur","aturan","kas","profil","infaq","qurban","tentangArisan","tentangKas"].includes(v)&&(!ADM.data||Date.now()-ADM.dt>60000)){$("pb-login").innerHTML=admAtas("menu","Panel pengurus")+KOSONG("Memuat data…");admIkat($("pb-login"));
+ if(["giliran","lokasi","informasi","artikel","kiriman","usaha","anggota","libur","aturan","kas","profil","infaq","qurban","donasi","tentangArisan","tentangKas"].includes(v)&&(!ADM.data||Date.now()-ADM.dt>60000)){$("pb-login").innerHTML=admAtas("menu","Panel pengurus")+KOSONG("Memuat data…");admIkat($("pb-login"));
   try{await admMuat()}catch(e){admGalat(e,true);return}}
  admRender()}
 async function admMuat(){const j=await api("daftar");ADM.data=j;ADM.dt=Date.now();if(Array.isArray(j.peran)){ADM.peran=j.peran;admSimpan()}}
