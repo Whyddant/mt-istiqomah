@@ -3323,6 +3323,11 @@ function dnPesan(d){
   v={JUDUL:d.judul,TARGET:dnRp(d.target),TERKUMPUL:dnRp(d.terkumpul),PERSEN:p,SISA:dnRp(Math.max(0,d.target-d.terkumpul)),DAFTAR:daf},
   t=d.pesan||"{JUDUL}\n\nTarget: {TARGET}\nTerkumpul: {TERKUMPUL} ({PERSEN}%)\nSisa: {SISA}\n\nList Donatur:\n{DAFTAR}";
  return t.replace(/\{(\w+)\}/g,(m,k)=>k in v?String(v[k]):m)}
+async function dnTeruskan(t){
+ const u="https://wa.me/?text="+encodeURIComponent(t);
+ if(u.length<=2000){window.open(u,"_blank","noopener");return}
+ if(navigator.share){try{await navigator.share({text:t})}catch(e){}return}
+ infqSalin(t,"Pesan terlalu panjang untuk dikirim langsung, jadi disalin. Tempel di WhatsApp.")}
 function dnWa(pesan){const kt=MAJELIS.kontak||[],tj=kt.find(k=>k.j==="Bendahara")||kt.find(k=>k.j==="Ketua"),n=waNum(INFAQ.wa)||waNum(tj&&tj.hp);
  if(!n){say("Nomor WhatsApp pengurus belum diisi");return}
  window.open("https://wa.me/"+n+"?text="+encodeURIComponent(pesan),"_blank","noopener")}
@@ -3343,12 +3348,13 @@ function dnHalaman(){
  <label class="dn-cb"><input type="checkbox" id="dn-s"> Tampilkan sebagai Hamba Allah</label>
  <button type="button" class="btn" id="dn-kirim">Kirim konfirmasi di aplikasi</button>
  <button type="button" class="btn2 sec" id="dn-kw" style="width:100%;margin-top:10px">${I(IC.hubung)}Konfirmasi lewat WhatsApp (bisa lampirkan bukti)</button></div>
- <div class="pc">${h3}Daftar donatur</h3>${(d.daftar||[]).length?`<ol class="dn-ol">${d.daftar.map(x=>`<li>${esc(x.nama)} — <b>${dnRp(x.nominal)}</b>${x.cara==="tunai"?" (tunai)":""}</li>`).join("")}</ol>`:KOSONG("Belum ada donasi terkonfirmasi.")}<button type="button" class="btn" id="dn-salin">Salin pesan untuk WhatsApp</button></div>`;
+ <div class="pc">${h3}Daftar donatur</h3>${(d.daftar||[]).length?`<ol class="dn-ol">${d.daftar.map(x=>`<li>${esc(x.nama)} — <b>${dnRp(x.nominal)}</b>${x.cara==="tunai"?" (tunai)":""}</li>`).join("")}</ol>`:KOSONG("Belum ada donasi terkonfirmasi.")}<button type="button" class="btn" id="dn-fw">${I(IC.hubung)}Teruskan ke WhatsApp</button><button type="button" class="btn2 sec" id="dn-salin" style="width:100%;margin-top:10px">Salin pesan</button></div>`;
  b.querySelectorAll(".iq-cp").forEach(x=>x.onclick=()=>infqSalin(rk[+x.dataset.i].no.replace(/\s/g,""),"Nomor rekening disalin"));
  if($("dn-qr")){$("dn-qr").onclick=()=>{$("iqQr2").innerHTML=infqQR();$("iqJd").textContent="QRIS "+INFAQ.nama;$("iqDlg").showModal()};$("dn-sv").onclick=infqSimpan}
  $("dn-wa").onclick=()=>dnWa("Assalamu'alaikum, saya ingin berdonasi secara tunai untuk "+d.judul+". Mohon info waktu dan tempat penyerahannya. Jazakumullahu khairan.");
  $("dn-kw").onclick=()=>{const n=$("dn-n").value.trim(),j=($("dn-j").value.replace(/\D/g,"")||""),tg=new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
   dnWa("Assalamu'alaikum, saya ingin mengonfirmasi donasi untuk "+d.judul+".\n\nNama: "+n+"\nNominal: Rp "+(j?(+j).toLocaleString("id-ID"):"")+"\nMelalui: "+($("dn-c").value==="tunai"?"tunai":"transfer bank / QRIS")+"\nTanggal: "+tg+"\n\nBukti transfer saya lampirkan bila ada. Jazakumullahu khairan.")};
+ $("dn-fw").onclick=()=>dnTeruskan(dnPesan(d));
  $("dn-salin").onclick=()=>infqSalin(dnPesan(d),"Pesan disalin");
  $("dn-kirim").onclick=()=>{const n=$("dn-n").value.trim(),j=+($("dn-j").value.replace(/\D/g,"")||0);
   if(!n){say("Isi nama dulu");return}
